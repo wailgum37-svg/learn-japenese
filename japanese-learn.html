@@ -1,0 +1,478 @@
+      <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تعلم اليابانية — ٣٠ يوم</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+JP:wght@300;400;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #14100a;
+    --paper: #f7f2e8;
+    --gold: #b8821e;
+    --gold-light: #e8c97a;
+    --red: #b03020;
+    --green: #3a8a3a;
+    --muted: #7a6a52;
+    --border: #ddd0b8;
+    --card-bg: #fffdf6;
+    --shadow: 0 2px 16px rgba(20,16,10,0.09);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: 'Noto Naskh Arabic', serif; min-height: 100vh; }
+
+  header {
+    background: var(--ink);
+    padding: 22px 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    border-bottom: 3px solid var(--gold);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+   }
+  .logo { display: flex; align-items: baseline; gap: 14px; }
+  .logo-jp { font-family: 'Noto Sans JP', sans-serif; font-size: 2rem; font-weight: 700; color: var(--gold-light); letter-spacing: 6px; }
+  .logo-ar { color: #a0907a; font-size: 0.95rem; }
+  .header-stats { display: flex; gap: 28px; }
+  .hstat { text-align: center; }
+  .hstat-n { font-family: 'DM Mono', monospace; font-size: 1.4rem; color: var(--gold-light); display: block; }
+  .hstat-l { font-size: 0.73rem; color: #6a5a44; }
+
+  .day-nav {
+    background: #1e160c;
+    border-bottom: 1px solid #2e2218;
+    padding: 12px 36px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .day-nav-label { color: #6a5a44; font-size: 0.82rem; white-space: nowrap; }
+  .days-wrap { display: flex; gap: 6px; flex-wrap: wrap; }
+  .day-btn {
+    width: 34px; height: 34px;
+    background: transparent;
+    border: 1.5px solid #3a2a1a;
+    border-radius: 8px;
+    color: #7a6a54;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .day-btn:hover { background: #3a2a1a; color: var(--paper); }
+  .day-btn.active { background: var(--gold); color: var(--ink); border-color: var(--gold); font-weight: 700; }
+  .day-btn.done { border-color: #3a6a3a; color: #6aaa6a; }
+
+  main { max-width: 1000px; margin: 32px auto; padding: 0 24px 60px; }
+
+  .section-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px; flex-wrap: wrap; gap: 14px;
+  }
+  .day-heading { font-size: 1.35rem; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 10px; }
+  .day-heading .jp-num { font-family: 'Noto Sans JP', sans-serif; color: var(--gold); font-size: 1.1rem; }
+
+  .mode-tabs {
+    display: flex; gap: 6px;
+    background: #e8e0d0; padding: 4px; border-radius: 10px;
+  }
+  .mode-tab {
+    padding: 7px 18px; border: none; background: transparent; border-radius: 8px;
+    font-family: 'Noto Naskh Arabic', serif; font-size: 0.88rem; color: var(--muted);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .mode-tab.active { background: var(--ink); color: var(--paper); font-weight: 600; }
+
+  #cards-mode { display: block; }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--card-bg); border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 22px 14px 18px; cursor: default; text-align: center;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    position: relative; user-select: none;
+    min-height: 110px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 5px;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--gold); }
+  .card.known { border-color: var(--green); background: #f4fff4; }
+  .card-jp { font-family: 'Noto Sans JP', sans-serif; font-size: 1.55rem; font-weight: 700; color: var(--ink); line-height: 1.2; }
+  .card-romaji { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: #b0a090; letter-spacing: 0.3px; }
+  .card-ar { font-size: 0.98rem; font-weight: 600; color: var(--gold); margin-top: 4px; }
+  .card-star {
+    position: absolute; top: 7px; left: 8px;
+    background: none; border: none; font-size: 1rem;
+    cursor: pointer; color: #d0c0a8;
+    transition: color 0.15s, transform 0.15s; line-height: 1;
+  }
+  .card:hover .card-star { color: #c8a050; transform: scale(1.15); }
+  .card.known .card-star { color: var(--green); }
+
+
+  #fc-mode { display: none; flex-direction: column; align-items: center; gap: 22px; }
+  #fc-mode.active { display: flex; }
+  .fc-progress-bar-wrap { width: 100%; max-width: 440px; height: 4px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .fc-progress-bar { height: 100%; background: var(--gold); border-radius: 99px; transition: width 0.3s; }
+  .fc-counter { font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--muted); }
+  .fc-scene { width: 100%; max-width: 420px; perspective: 900px; }
+  .fc-inner {
+    width: 100%; min-height: 240px;
+    position: relative; transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .fc-inner.flipped { transform: rotateY(180deg); }
+  .fc-face {
+    position: absolute; inset: 0; backface-visibility: hidden;
+    background: var(--card-bg); border: 2px solid var(--border); border-radius: 22px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 36px 28px; text-align: center; box-shadow: var(--shadow);
+    cursor: pointer; min-height: 240px;
+  }
+  .fc-face.fc-back { transform: rotateY(180deg); border-color: var(--gold); background: #fffaf0; }
+  .fc-jp { font-family: 'Noto Sans JP', sans-serif; font-size: 2.8rem; font-weight: 700; color: var(--ink); }
+  .fc-romaji { font-family: 'DM Mono', monospace; font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+  .fc-hint { font-size: 0.78rem; color: #c0b098; margin-top: 18px; }
+  .fc-ar { font-size: 2rem; font-weight: 700; color: var(--gold); margin-top: 10px; }
+  .fc-btns { display: flex; gap: 14px; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+  .fc-btns.show { opacity: 1; pointer-events: all; }
+  .fc-btn {
+    padding: 12px 30px; border-radius: 12px; border: 2px solid;
+    font-family: 'Noto Naskh Arabic', serif; font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s; background: transparent;
+  }
+  .fc-btn.no { border-color: var(--red); color: var(--red); }
+  .fc-btn.no:hover { background: var(--red); color: white; }
+  .fc-btn.yes { border-color: var(--green); color: var(--green); }
+  .fc-btn.yes:hover { background: var(--green); color: white; }
+  .fc-result { display: none; flex-direction: column; align-items: center; gap: 16px; padding: 40px 20px; text-align: center; }
+  .fc-result.show { display: flex; }
+  .fc-result-score { font-family: 'DM Mono', monospace; font-size: 3rem; color: var(--gold); }
+  .fc-result-label { font-size: 1rem; color: var(--muted); }
+  .fc-restart { padding: 12px 32px; background: var(--ink); color: var(--paper); border: none; border-radius: 12px; font-family: 'Noto Naskh Arabic', serif; font-size: 1rem; cursor: pointer; margin-top: 8px; }
+
+  #quiz-mode { display: none; flex-direction: column; align-items: center; gap: 20px; }
+  #quiz-mode.active { display: flex; }
+  .quiz-score-wrap { font-family: 'DM Mono', monospace; font-size: 0.85rem; color: var(--muted); display: flex; gap: 20px; }
+  .quiz-score-val { color: var(--gold); font-weight: 500; }
+  .quiz-card { width: 100%; max-width: 440px; background: var(--card-bg); border: 2px solid var(--border); border-radius: 22px; padding: 40px 32px; text-align: center; box-shadow: var(--shadow); }
+  .quiz-jp { font-family: 'Noto Sans JP', sans-serif; font-size: 3rem; font-weight: 700; }
+  .quiz-romaji { font-family: 'DM Mono', monospace; font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+  .quiz-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 440px; }
+  .quiz-choice {
+    background: var(--card-bg); border: 2px solid var(--border); border-radius: 12px;
+    padding: 15px 10px; font-family: 'Noto Naskh Arabic', serif; font-size: 0.95rem;
+    font-weight: 600; color: var(--ink); cursor: pointer; transition: all 0.15s; text-align: center;
+  }
+  .quiz-choice:hover:not([disabled]) { border-color: var(--gold); background: #fff8e8; }
+  .quiz-choice.correct { border-color: var(--green) !important; background: #eafaea !important; color: var(--green); }
+  .quiz-choice.wrong   { border-color: var(--red)   !important; background: #faeaea !important; color: var(--red); }
+  .quiz-result { display: none; flex-direction: column; align-items: center; gap: 14px; padding: 40px 20px; text-align: center; }
+  .quiz-result.show { display: flex; }
+  .quiz-result-score { font-family: 'DM Mono', monospace; font-size: 3rem; color: var(--gold); }
+  .quiz-restart { padding: 12px 32px; background: var(--ink); color: var(--paper); border: none; border-radius: 12px; font-family: 'Noto Naskh Arabic', serif; font-size: 1rem; cursor: pointer; margin-top: 8px; }
+
+  footer { text-align: center; padding: 28px; color: #b0a090; font-size: 0.8rem; border-top: 1px solid var(--border); }
+
+  @media (max-width: 540px) {
+    header { padding: 16px 18px; }
+    .day-nav { padding: 10px 18px; }
+    main { padding: 0 14px 48px; }
+    .cards-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-jp">日本語</span>
+    <span class="logo-ar">تعلم اليابانية · ٣٠ يوم</span>
+  </div>
+  <div class="header-stats">
+    <div class="hstat"><span class="hstat-n" id="stat-total">300</span><span class="hstat-l">كلمة</span></div>
+    <div class="hstat"><span class="hstat-n" id="stat-known">0</span><span class="hstat-l">حفظتها</span></div>
+    <div class="hstat"><span class="hstat-n" id="stat-day">١</span><span class="hstat-l">اليوم الحالي</span></div>
+  </div>
+</header>
+
+<div class="day-nav">
+  <span class="day-nav-label">اختر اليوم:</span>
+  <div class="days-wrap" id="day-buttons"></div>
+</div>
+
+<main>
+  <div class="section-top">
+    <div class="day-heading">
+      <span class="jp-num" id="day-jp-num">一</span>
+      <span id="day-label">اليوم ١</span>
+    </div>
+    <div class="mode-tabs">
+      <button class="mode-tab active" onclick="setMode('cards')">بطاقات</button>
+      <button class="mode-tab" onclick="setMode('fc')">مراجعة</button>
+      <button class="mode-tab" onclick="setMode('quiz')">اختبار</button>
+    </div>
+  </div>
+
+  <div id="cards-mode">
+    <div class="cards-grid" id="cards-grid"></div>
+  </div>
+
+  <div id="fc-mode">
+    <div class="fc-counter" id="fc-counter">١ / ١٠</div>
+    <div class="fc-progress-bar-wrap"><div class="fc-progress-bar" id="fc-bar" style="width:10%"></div></div>
+    <div class="fc-scene" id="fc-scene" onclick="flipFC()">
+      <div class="fc-inner" id="fc-inner">
+        <div class="fc-face fc-front">
+          <div class="fc-jp" id="fc-front-jp"></div>
+          <div class="fc-romaji" id="fc-front-romaji"></div>
+          <div class="fc-hint">اضغط لكشف المعنى</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-jp" id="fc-back-jp"></div>
+          <div class="fc-romaji" id="fc-back-romaji"></div>
+          <div class="fc-ar" id="fc-back-ar"></div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-btns" id="fc-btns">
+      <button class="fc-btn no" onclick="fcAnswer(false)">لم أعرفها ✗</button>
+      <button class="fc-btn yes" onclick="fcAnswer(true)">عرفتها ✓</button>
+    </div>
+    <div class="fc-result" id="fc-result">
+      <div class="fc-result-score" id="fc-result-score"></div>
+      <div class="fc-result-label">من 10 كلمات</div>
+      <button class="fc-restart" onclick="startFC()">إعادة المراجعة</button>
+    </div>
+  </div>
+
+  <div id="quiz-mode">
+    <div class="quiz-score-wrap">
+      <span>صح: <span class="quiz-score-val" id="q-right">0</span></span>
+      <span>خطأ: <span class="quiz-score-val" id="q-wrong">0</span></span>
+    </div>
+    <div class="quiz-card">
+      <div class="quiz-jp" id="q-jp"></div>
+      <div class="quiz-romaji" id="q-romaji"></div>
+    </div>
+    <div class="quiz-choices" id="q-choices"></div>
+    <div class="quiz-result" id="quiz-result">
+      <div class="quiz-result-score" id="q-result-score"></div>
+      <div style="color:var(--muted);font-size:1rem">من 10 أسئلة</div>
+      <button class="quiz-restart" onclick="startQuiz()">إعادة الاختبار</button>
+    </div>
+  </div>
+</main>
+
+<footer>頑張って！ — بالتوفيق في رحلتك مع اليابانية</footer>
+
+<script>
+const DAYS = {
+  1:[{jp:"すごい",r:"Sugoi",ar:"رائع"},{jp:"やばい",r:"Yabai",ar:"مذهل / خطير"},{jp:"だいじょうぶ",r:"Daijoubu",ar:"بخير"},{jp:"ありがとう",r:"Arigatou",ar:"شكراً"},{jp:"すみません",r:"Sumimasen",ar:"عفوا / آسف"},{jp:"なに？",r:"Nani?",ar:"ماذا؟"},{jp:"まって！",r:"Matte!",ar:"انتظر!"},{jp:"いくぞ！",r:"Ikuzo!",ar:"هيا بنا!"},{jp:"ほんとう？",r:"Hontou?",ar:"حقًا؟"},{jp:"うそ！",r:"Uso!",ar:"مستحيل!"}],
+  2:[{jp:"だれ？",r:"Dare?",ar:"من؟"},{jp:"どこ？",r:"Doko?",ar:"أين؟"},{jp:"いつ？",r:"Itsu?",ar:"متى؟"},{jp:"どうして？",r:"Doushite?",ar:"لماذا؟"},{jp:"すごく",r:"Sugoku",ar:"جدًا"},{jp:"はい",r:"Hai",ar:"نعم"},{jp:"いいえ",r:"Iie",ar:"لا"},{jp:"みんな",r:"Minna",ar:"الجميع"},{jp:"たすけて！",r:"Tasukete!",ar:"النجدة"},{jp:"おい！",r:"Oi!",ar:"يا!"}],
+  3:[{jp:"おいしい",r:"Oishii",ar:"لذيذ"},{jp:"かわいい",r:"Kawaii",ar:"لطيف"},{jp:"つよい",r:"Tsuyoi",ar:"قوي"},{jp:"はやい",r:"Hayai",ar:"سريع"},{jp:"おそい",r:"Osoi",ar:"بطيء"},{jp:"こわい",r:"Kowai",ar:"مخيف"},{jp:"すき",r:"Suki",ar:"أحب"},{jp:"きらい",r:"Kirai",ar:"أكره"},{jp:"ねむい",r:"Nemui",ar:"نعسان"},{jp:"おもしろい",r:"Omoshiroi",ar:"ممتع"}],
+  4:[{jp:"いたい",r:"Itai",ar:"مؤلم"},{jp:"きれい",r:"Kirei",ar:"جميل"},{jp:"おおきい",r:"Ookii",ar:"كبير"},{jp:"ちいさい",r:"Chiisai",ar:"صغير"},{jp:"あつい",r:"Atsui",ar:"حار"},{jp:"さむい",r:"Samui",ar:"بارد"},{jp:"はやく",r:"Hayaku",ar:"بسرعة"},{jp:"おそく",r:"Osoku",ar:"ببطء"},{jp:"たのしい",r:"Tanoshii",ar:"ممتع"},{jp:"かなしい",r:"Kanashii",ar:"حزين"}],
+  5:[{jp:"かっこいい",r:"Kakkoii",ar:"رائع / وسيم"},{jp:"うれしい",r:"Ureshii",ar:"سعيد"},{jp:"おそろしい",r:"Osoroshii",ar:"مخيف"},{jp:"つまらない",r:"Tsumaranai",ar:"ممل"},{jp:"たいせつ",r:"Taisetsu",ar:"مهم"},{jp:"すばらしい",r:"Subarashii",ar:"رائع جدًا"},{jp:"おかしい",r:"Okashii",ar:"مضحك / غريب"},{jp:"かんたん",r:"Kantan",ar:"سهل"},{jp:"むずかしい",r:"Muzukashii",ar:"صعب"},{jp:"あたらしい",r:"Atarashii",ar:"جديد"}],
+  6:[{jp:"いそがしい",r:"Isogashii",ar:"مشغول"},{jp:"ひま",r:"Hima",ar:"فراغ"},{jp:"ねこ",r:"Neko",ar:"قطة"},{jp:"いぬ",r:"Inu",ar:"كلب"},{jp:"ともだち",r:"Tomodachi",ar:"صديق"},{jp:"がんばって",r:"Ganbatte",ar:"حظًا موفقًا"},{jp:"しずか",r:"Shizuka",ar:"هادئ"},{jp:"うるさい",r:"Urusai",ar:"مزعج"},{jp:"せんせい",r:"Sensei",ar:"أستاذ"},{jp:"がっこう",r:"Gakkou",ar:"مدرسة"}],
+  7:[{jp:"でんしゃ",r:"Densha",ar:"قطار"},{jp:"くるま",r:"Kuruma",ar:"سيارة"},{jp:"じてんしゃ",r:"Jitensha",ar:"دراجة"},{jp:"かぜ",r:"Kaze",ar:"ريح"},{jp:"あめ",r:"Ame",ar:"مطر"},{jp:"ゆき",r:"Yuki",ar:"ثلج"},{jp:"ひ",r:"Hi",ar:"شمس"},{jp:"つき",r:"Tsuki",ar:"قمر"},{jp:"ほし",r:"Hoshi",ar:"نجم"},{jp:"みず",r:"Mizu",ar:"ماء"}],
+  8:[{jp:"ごはん",r:"Gohan",ar:"طعام"},{jp:"パン",r:"Pan",ar:"خبز"},{jp:"くだもの",r:"Kudamono",ar:"فاكهة"},{jp:"にく",r:"Niku",ar:"لحم"},{jp:"さかな",r:"Sakana",ar:"سمك"},{jp:"たべる",r:"Taberu",ar:"يأكل"},{jp:"のむ",r:"Nomu",ar:"يشرب"},{jp:"ねる",r:"Neru",ar:"ينام"},{jp:"おきる",r:"Okiru",ar:"يستيقظ"},{jp:"はしる",r:"Hashiru",ar:"يجري"}],
+  9:[{jp:"みる",r:"Miru",ar:"يرى"},{jp:"きく",r:"Kiku",ar:"يسمع"},{jp:"はなす",r:"Hanasu",ar:"يتكلم"},{jp:"よむ",r:"Yomu",ar:"يقرأ"},{jp:"かく",r:"Kaku",ar:"يكتب"},{jp:"あそぶ",r:"Asobu",ar:"يلعب"},{jp:"およぐ",r:"Oyogu",ar:"يسبح"},{jp:"まなぶ",r:"Manabu",ar:"يتعلم"},{jp:"しぬ",r:"Shinu",ar:"يموت"},{jp:"いく",r:"Iku",ar:"يذهب"}],
+  10:[{jp:"くうき",r:"Kuuki",ar:"هواء"},{jp:"たいよう",r:"Taiyou",ar:"شمس"},{jp:"つき",r:"Tsuki",ar:"قمر"},{jp:"ほし",r:"Hoshi",ar:"نجم"},{jp:"みず",r:"Mizu",ar:"ماء"},{jp:"かぜ",r:"Kaze",ar:"ريح"},{jp:"あめ",r:"Ame",ar:"مطر"},{jp:"ゆき",r:"Yuki",ar:"ثلج"},{jp:"き",r:"Ki",ar:"شجرة"},{jp:"はな",r:"Hana",ar:"زهرة"}],
+  11:[{jp:"いえ",r:"Ie",ar:"منزل"},{jp:"へや",r:"Heya",ar:"غرفة"},{jp:"だいどころ",r:"Daikokoro",ar:"مطبخ"},{jp:"といれ",r:"Toire",ar:"حمام"},{jp:"にわ",r:"Niwa",ar:"حديقة"},{jp:"かべ",r:"Kabe",ar:"جدار"},{jp:"いす",r:"Isu",ar:"كرسي"},{jp:"つくえ",r:"Tsukue",ar:"مكتب"},{jp:"ほんだな",r:"Hondana",ar:"رف كتب"},{jp:"ドア",r:"Doa",ar:"باب"}],
+  12:[{jp:"あかい",r:"Akai",ar:"أحمر"},{jp:"あおい",r:"Aoi",ar:"أزرق"},{jp:"きいろい",r:"Kiiroi",ar:"أصفر"},{jp:"しろい",r:"Shiroi",ar:"أبيض"},{jp:"くろい",r:"Kuroi",ar:"أسود"},{jp:"みどり",r:"Midori",ar:"أخضر"},{jp:"むらさき",r:"Murasaki",ar:"بنفسجي"},{jp:"ちゃいろ",r:"Chairo",ar:"بني"},{jp:"ぴんく",r:"Pinku",ar:"وردي"},{jp:"オレンジ",r:"Orenji",ar:"برتقالي"}],
+  13:[{jp:"あさ",r:"Asa",ar:"صباح"},{jp:"ひる",r:"Hiru",ar:"ظهر"},{jp:"よる",r:"Yoru",ar:"مساء / ليل"},{jp:"まいにち",r:"Mainichi",ar:"كل يوم"},{jp:"きょう",r:"Kyou",ar:"اليوم"},{jp:"あした",r:"Ashita",ar:"غدًا"},{jp:"きのう",r:"Kinou",ar:"أمس"},{jp:"しゅうまつ",r:"Shuumatsu",ar:"عطلة الأسبوع"},{jp:"げつようび",r:"Getsuyoubi",ar:"الإثنين"},{jp:"かようび",r:"Kayoubi",ar:"الثلاثاء"}],
+  14:[{jp:"すいようび",r:"Suiyoubi",ar:"الأربعاء"},{jp:"もくようび",r:"Mokuyoubi",ar:"الخميس"},{jp:"きんようび",r:"Kinyoubi",ar:"الجمعة"},{jp:"どようび",r:"Doyoubi",ar:"السبت"},{jp:"にちようび",r:"Nichiyoubi",ar:"الأحد"},{jp:"いま",r:"Ima",ar:"الآن"},{jp:"さき",r:"Saki",ar:"قبل / سابق"},{jp:"あと",r:"Ato",ar:"بعد"},{jp:"まえ",r:"Mae",ar:"أمام"},{jp:"うしろ",r:"Ushiro",ar:"خلف"}],
+  15:[{jp:"みぎ",r:"Migi",ar:"يمين"},{jp:"ひだり",r:"Hidari",ar:"يسار"},{jp:"なか",r:"Naka",ar:"داخل"},{jp:"そと",r:"Soto",ar:"خارج"},{jp:"うえ",r:"Ue",ar:"فوق"},{jp:"した",r:"Shita",ar:"تحت"},{jp:"まんなか",r:"Mannaka",ar:"الوسط"},{jp:"ちかく",r:"Chikaku",ar:"قريب"},{jp:"とおく",r:"Tooku",ar:"بعيد"},{jp:"まわり",r:"Mawari",ar:"حول"}],
+  16:[{jp:"くうこう",r:"Kuukou",ar:"مطار"},{jp:"えき",r:"Eki",ar:"محطة"},{jp:"バスてい",r:"Basu tei",ar:"موقف باص"},{jp:"みち",r:"Michi",ar:"طريق"},{jp:"たべもの",r:"Tabemono",ar:"طعام"},{jp:"のみもの",r:"Nomimono",ar:"مشروب"},{jp:"くだもの",r:"Kudamono",ar:"فاكهة"},{jp:"やさい",r:"Yasai",ar:"خضار"},{jp:"にく",r:"Niku",ar:"لحم"},{jp:"さかな",r:"Sakana",ar:"سمك"}],
+  17:[{jp:"て",r:"Te",ar:"يد"},{jp:"あし",r:"Ashi",ar:"رجل / قدم"},{jp:"かお",r:"Kao",ar:"وجه"},{jp:"め",r:"Me",ar:"عين"},{jp:"みみ",r:"Mimi",ar:"أذن"},{jp:"くち",r:"Kuchi",ar:"فم"},{jp:"は",r:"Ha",ar:"سن"},{jp:"かみ",r:"Kami",ar:"شعر"},{jp:"かた",r:"Kata",ar:"كتف"},{jp:"せなか",r:"Senaka",ar:"ظهر"}],
+  18:[{jp:"ゆび",r:"Yubi",ar:"إصبع"},{jp:"ひざ",r:"Hiza",ar:"ركبة"},{jp:"くび",r:"Kubi",ar:"عنق"},{jp:"むね",r:"Mune",ar:"صدر"},{jp:"あたま",r:"Atama",ar:"رأس"},{jp:"かお",r:"Kao",ar:"وجه"},{jp:"て",r:"Te",ar:"يد"},{jp:"あし",r:"Ashi",ar:"قدم"},{jp:"せ",r:"Se",ar:"ظهر / طول"},{jp:"い",r:"I",ar:"أسنان"}],
+  19:[{jp:"ともだち",r:"Tomodachi",ar:"صديق"},{jp:"かぞく",r:"Kazoku",ar:"عائلة"},{jp:"せんせい",r:"Sensei",ar:"أستاذ"},{jp:"がくせい",r:"Gakusei",ar:"طالب"},{jp:"こうこうせい",r:"Koukousei",ar:"طالب ثانوي"},{jp:"こども",r:"Kodomo",ar:"طفل"},{jp:"おとな",r:"Otona",ar:"بالغ"},{jp:"かいしゃいん",r:"Kaishain",ar:"موظف"},{jp:"いしゃ",r:"Isha",ar:"طبيب"},{jp:"けんきゅうしゃ",r:"Kenkyuusha",ar:"باحث"}],
+  20:[{jp:"あい",r:"Ai",ar:"حب"},{jp:"きもち",r:"Kimochi",ar:"شعور"},{jp:"こころ",r:"Kokoro",ar:"قلب / روح"},{jp:"かなしみ",r:"Kanashimi",ar:"حزن"},{jp:"よろこび",r:"Yorokobi",ar:"فرح"},{jp:"おこり",r:"Okori",ar:"غضب"},{jp:"びっくり",r:"Bikkuri",ar:"مفاجأة"},{jp:"すき",r:"Suki",ar:"إعجاب / حب"},{jp:"きらい",r:"Kirai",ar:"كراهية"},{jp:"うれしい",r:"Ureshii",ar:"سعادة"}],
+  21:[{jp:"おいしい",r:"Oishii",ar:"لذيذ"},{jp:"まずい",r:"Mazui",ar:"سيء الطعم"},{jp:"あつい",r:"Atsui",ar:"حار"},{jp:"さむい",r:"Samui",ar:"بارد"},{jp:"あまい",r:"Amai",ar:"حلو"},{jp:"にがい",r:"Nigai",ar:"مر"},{jp:"からい",r:"Karai",ar:"حار / حاد"},{jp:"しょっぱい",r:"Shoppai",ar:"مالح"},{jp:"すっぱい",r:"Suppai",ar:"حامض"},{jp:"おもい",r:"Omoi",ar:"ثقيل"}],
+  22:[{jp:"かるい",r:"Karui",ar:"خفيف"},{jp:"ながい",r:"Nagai",ar:"طويل"},{jp:"みじかい",r:"Mijikai",ar:"قصير"},{jp:"おおきい",r:"Ookii",ar:"كبير"},{jp:"ちいさい",r:"Chiisai",ar:"صغير"},{jp:"はやい",r:"Hayai",ar:"سريع"},{jp:"おそい",r:"Osoi",ar:"بطيء"},{jp:"たかい",r:"Takai",ar:"عالي / غالي"},{jp:"ひくい",r:"Hikui",ar:"منخفض"},{jp:"ふるい",r:"Furui",ar:"قديم"}],
+  23:[{jp:"あたらしい",r:"Atarashii",ar:"جديد"},{jp:"いい",r:"Ii",ar:"جيد"},{jp:"わるい",r:"Warui",ar:"سيء"},{jp:"つよい",r:"Tsuyoi",ar:"قوي"},{jp:"よわい",r:"Yowai",ar:"ضعيف"},{jp:"きれい",r:"Kirei",ar:"جميل / نظيف"},{jp:"きたない",r:"Kitanai",ar:"قذر"},{jp:"たのしい",r:"Tanoshii",ar:"ممتع"},{jp:"つまらない",r:"Tsumaranai",ar:"ممل"},{jp:"おもしろい",r:"Omoshiroi",ar:"مضحك / ممتع"}],
+  24:[{jp:"いく",r:"Iku",ar:"يذهب"},{jp:"くる",r:"Kuru",ar:"يأتي"},{jp:"かえる",r:"Kaeru",ar:"يعود"},{jp:"だす",r:"Dasu",ar:"يخرج"},{jp:"もつ",r:"Motsu",ar:"يحمل"},{jp:"つかう",r:"Tsukau",ar:"يستخدم"},{jp:"みせる",r:"Miseru",ar:"يظهر"},{jp:"かく",r:"Kaku",ar:"يكتب"},{jp:"よむ",r:"Yomu",ar:"يقرأ"},{jp:"きく",r:"Kiku",ar:"يسمع"}],
+  25:[{jp:"はなす",r:"Hanasu",ar:"يتكلم"},{jp:"みる",r:"Miru",ar:"يرى"},{jp:"たべる",r:"Taberu",ar:"يأكل"},{jp:"のむ",r:"Nomu",ar:"يشرب"},{jp:"ねる",r:"Neru",ar:"ينام"},{jp:"おきる",r:"Okiru",ar:"يستيقظ"},{jp:"はしる",r:"Hashiru",ar:"يجري"},{jp:"あそぶ",r:"Asobu",ar:"يلعب"},{jp:"およぐ",r:"Oyogu",ar:"يسبح"},{jp:"まなぶ",r:"Manabu",ar:"يتعلم"}],
+  26:[{jp:"しぬ",r:"Shinu",ar:"يموت"},{jp:"うまれる",r:"Umareru",ar:"يولد"},{jp:"あう",r:"Au",ar:"يلتقي"},{jp:"はなれる",r:"Hanareru",ar:"يبتعد"},{jp:"きる",r:"Kiru",ar:"يلبس / يقطع"},{jp:"ぬぐ",r:"Nugu",ar:"يخلع"},{jp:"もつ",r:"Motsu",ar:"يحمل"},{jp:"おくる",r:"Okuru",ar:"يرسل"},{jp:"うける",r:"Ukeru",ar:"يستقبل"},{jp:"なおす",r:"Naosu",ar:"يصلح"}],
+  27:[{jp:"みせ",r:"Mise",ar:"متجر"},{jp:"びょういん",r:"Byouin",ar:"مستشفى"},{jp:"えいがかん",r:"Eigakan",ar:"سينما"},{jp:"ほんや",r:"Honya",ar:"محل كتب"},{jp:"スーパー",r:"Suupaa",ar:"سوبر ماركت"},{jp:"コンビニ",r:"Konbini",ar:"متجر صغير"},{jp:"こうえん",r:"Kouen",ar:"حديقة عامة"},{jp:"こうばん",r:"Kouban",ar:"مركز شرطة"},{jp:"きっさてん",r:"Kissaten",ar:"مقهى"},{jp:"レストラン",r:"Resutoran",ar:"مطعم"}],
+  28:[{jp:"でんわ",r:"Denwa",ar:"هاتف"},{jp:"テレビ",r:"Terebi",ar:"تلفاز"},{jp:"コンピューター",r:"Konpyuutaa",ar:"كمبيوتر"},{jp:"ラジオ",r:"Rajio",ar:"راديو"},{jp:"カメラ",r:"Kamera",ar:"كاميرا"},{jp:"じしょ",r:"Jisho",ar:"قاموس"},{jp:"ほん",r:"Hon",ar:"كتاب"},{jp:"ざっし",r:"Zasshi",ar:"مجلة"},{jp:"しんぶん",r:"Shinbun",ar:"صحيفة"},{jp:"ペン",r:"Pen",ar:"قلم"}],
+  29:[{jp:"くるま",r:"Kuruma",ar:"سيارة"},{jp:"バイク",r:"Baiku",ar:"دراجة نارية"},{jp:"じてんしゃ",r:"Jitensha",ar:"دراجة"},{jp:"でんしゃ",r:"Densha",ar:"قطار"},{jp:"ひこうき",r:"Hikouki",ar:"طائرة"},{jp:"ふね",r:"Fune",ar:"سفينة"},{jp:"バス",r:"Basu",ar:"باص"},{jp:"タクシー",r:"Takushii",ar:"تاكسي"},{jp:"くうこう",r:"Kuukou",ar:"مطار"},{jp:"えき",r:"Eki",ar:"محطة"}],
+  30:[{jp:"はい",r:"Hai",ar:"نعم"},{jp:"いいえ",r:"Iie",ar:"لا"},{jp:"ありがとう",r:"Arigatou",ar:"شكراً"},{jp:"すみません",r:"Sumimasen",ar:"عفوا"},{jp:"ごめんなさい",r:"Gomen nasai",ar:"آسف"},{jp:"おねがい",r:"Onegai",ar:"من فضلك"},{jp:"おはよう",r:"Ohayou",ar:"صباح الخير"},{jp:"こんにちは",r:"Konnichiwa",ar:"مرحباً"},{jp:"こんばんは",r:"Konbanwa",ar:"مساء الخير"},{jp:"さようなら",r:"Sayounara",ar:"وداعاً"}],
+};
+
+const JP_NUMS=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四','二十五','二十六','二十七','二十八','二十九','三十'];
+const AR_NUMS=['١','٢','٣','٤','٥','٦','٧','٨','٩','١٠','١١','١٢','١٣','١٤','١٥','١٦','١٧','١٨','١٩','٢٠','٢١','٢٢','٢٣','٢٤','٢٥','٢٦','٢٧','٢٨','٢٩','٣٠'];
+
+let currentDay=1, currentMode='cards';
+let known={};
+try { known=JSON.parse(localStorage.getItem('jp_known')||'{}'); } catch(e){}
+
+let fcWords=[],fcIndex=0,fcScore=0,fcFlipped=false;
+let qWords=[],qIndex=0,qRight=0,qWrong=0;
+
+function saveKnown(){ try{localStorage.setItem('jp_known',JSON.stringify(known));}catch(e){} }
+function wk(d,i){ return d+'_'+i; }
+
+function buildDayNav(){
+  const wrap=document.getElementById('day-buttons');
+  wrap.innerHTML='';
+  for(let d=1;d<=30;d++){
+    const btn=document.createElement('button');
+    btn.className='day-btn'+(d===currentDay?' active':'');
+    const allKnown=DAYS[d].every((_,i)=>known[wk(d,i)]);
+    if(allKnown) btn.classList.add('done');
+    btn.textContent=d;
+    btn.onclick=(()=>{const dd=d;return()=>{currentDay=dd;render();};})();
+    wrap.appendChild(btn);
+  }
+}
+
+function updateStats(){
+  let knownCount=Object.values(known).filter(Boolean).length;
+  document.getElementById('stat-known').textContent=knownCount;
+  document.getElementById('stat-day').textContent=AR_NUMS[currentDay-1];
+  document.getElementById('day-jp-num').textContent=JP_NUMS[currentDay-1];
+  document.getElementById('day-label').textContent='اليوم '+AR_NUMS[currentDay-1];
+}
+
+function renderCards(){
+  const grid=document.getElementById('cards-grid');
+  grid.innerHTML='';
+  DAYS[currentDay].forEach((w,i)=>{
+    const k=wk(currentDay,i);
+    const card=document.createElement('div');
+    card.className='card'+(known[k]?' known':'');
+    card.innerHTML=`<button class="card-star" title="حفظتها" onclick="toggleKnown(event,${i})">★</button><div class="card-jp">${w.jp}</div><div class="card-romaji">${w.r}</div><div class="card-ar">${w.ar}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function toggleKnown(e,i){
+  e.stopPropagation();
+  const k=wk(currentDay,i);
+  known[k]=!known[k];
+  if(!known[k]) delete known[k];
+  saveKnown(); render();
+}
+
+function startFC(){
+  fcWords=[...DAYS[currentDay]];
+  fcIndex=0; fcScore=0; fcFlipped=false;
+  document.getElementById('fc-result').classList.remove('show');
+  document.getElementById('fc-scene').style.display='';
+  document.getElementById('fc-btns').style.display='';
+  document.getElementById('fc-counter').style.display='';
+  document.querySelector('.fc-progress-bar-wrap').style.display='';
+  renderFC();
+}
+
+function renderFC(){
+  if(fcIndex>=fcWords.length){
+    document.getElementById('fc-scene').style.display='none';
+    document.getElementById('fc-btns').style.display='none';
+    document.getElementById('fc-counter').style.display='none';
+    document.querySelector('.fc-progress-bar-wrap').style.display='none';
+    document.getElementById('fc-result-score').textContent=fcScore+' / '+fcWords.length;
+    document.getElementById('fc-result').classList.add('show');
+    return;
+  }
+  const w=fcWords[fcIndex];
+  fcFlipped=false;
+  document.getElementById('fc-inner').classList.remove('flipped');
+  document.getElementById('fc-btns').classList.remove('show');
+  document.getElementById('fc-front-jp').textContent=w.jp;
+  document.getElementById('fc-front-romaji').textContent=w.r;
+  document.getElementById('fc-back-jp').textContent=w.jp;
+  document.getElementById('fc-back-romaji').textContent=w.r;
+  document.getElementById('fc-back-ar').textContent=w.ar;
+  document.getElementById('fc-bar').style.width=((fcIndex+1)/fcWords.length*100)+'%';
+  document.getElementById('fc-counter').textContent=(fcIndex+1)+' / '+fcWords.length;
+}
+
+function flipFC(){
+  if(fcFlipped) return;
+  fcFlipped=true;
+  document.getElementById('fc-inner').classList.add('flipped');
+  setTimeout(()=>document.getElementById('fc-btns').classList.add('show'),300);
+}
+
+function fcAnswer(correct){
+  if(correct){ fcScore++; const idx=DAYS[currentDay].findIndex(x=>x.jp===fcWords[fcIndex].jp); if(idx>=0){known[wk(currentDay,idx)]=true; saveKnown();} }
+  fcIndex++; renderFC();
+}
+
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+
+function startQuiz(){
+  qWords=shuffle(DAYS[currentDay]).slice(0,10);
+  qIndex=0; qRight=0; qWrong=0;
+  document.getElementById('quiz-result').classList.remove('show');
+  document.getElementById('q-choices').style.display='';
+  document.querySelector('.quiz-card').style.display='';
+  document.querySelector('.quiz-score-wrap').style.display='';
+  updateQScore(); renderQuiz();
+}
+
+function updateQScore(){
+  document.getElementById('q-right').textContent=qRight;
+  document.getElementById('q-wrong').textContent=qWrong;
+}
+
+function renderQuiz(){
+  if(qIndex>=qWords.length){
+    document.getElementById('q-choices').style.display='none';
+    document.querySelector('.quiz-card').style.display='none';
+    document.querySelector('.quiz-score-wrap').style.display='none';
+    document.getElementById('q-result-score').textContent=qRight+' / '+qWords.length;
+    document.getElementById('quiz-result').classList.add('show');
+    return;
+  }
+  const w=qWords[qIndex];
+  document.getElementById('q-jp').textContent=w.jp;
+  document.getElementById('q-romaji').textContent=w.r;
+  const wrong=shuffle(DAYS[currentDay].filter(x=>x.ar!==w.ar)).slice(0,3);
+  const choices=shuffle([w,...wrong]);
+  const box=document.getElementById('q-choices');
+  box.innerHTML='';
+  choices.forEach(c=>{
+    const btn=document.createElement('button');
+    btn.className='quiz-choice';
+    btn.textContent=c.ar;
+    btn.onclick=()=>quizAnswer(btn,c.ar===w.ar,box);
+    box.appendChild(btn);
+  });
+}
+
+function quizAnswer(btn,correct,box){
+  [...box.querySelectorAll('.quiz-choice')].forEach(b=>b.disabled=true);
+  if(correct){btn.classList.add('correct');qRight++;}
+  else{btn.classList.add('wrong');qWrong++;[...box.querySelectorAll('.quiz-choice')].forEach(b=>{if(b.textContent===qWords[qIndex].ar)b.classList.add('correct');});}
+  updateQScore();
+  setTimeout(()=>{qIndex++;renderQuiz();},900);
+}
+
+function setMode(m){
+  currentMode=m;
+  document.getElementById('cards-mode').style.display=m==='cards'?'block':'none';
+  document.getElementById('fc-mode').className='flashcard-mode'+(m==='fc'?' active':'');
+  document.getElementById('quiz-mode').className='quiz-mode'+(m==='quiz'?' active':'');
+  document.querySelectorAll('.mode-tab').forEach((t,i)=>t.classList.toggle('active',['cards','fc','quiz'][i]===m));
+  if(m==='fc') startFC();
+  if(m==='quiz') startQuiz();
+}
+
+function render(){
+  buildDayNav(); updateStats();
+  if(currentMode==='cards') renderCards();
+  else if(currentMode==='fc') startFC();
+  else if(currentMode==='quiz') startQuiz();
+}
+
+render();
+</script>
+</body>
+</html>
